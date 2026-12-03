@@ -699,8 +699,8 @@ class MacosTextField extends StatefulWidget {
 
   /// The color of the selection highlight.
   ///
-  /// Defaults to an opaque tint of the accent color, close to the one macOS
-  /// paints behind selected text (`NSColor.selectedTextBackgroundColor`) in the
+  /// Defaults to an opaque tint of the [MacosThemeData.primaryColor] of the
+  /// ambient theme, close to the one macOS paints behind selected text (`NSColor.selectedTextBackgroundColor`) in the
   /// light and in the dark appearance.
   final Color? selectionColor;
 
@@ -1225,54 +1225,6 @@ class _MacosTextFieldState extends State<MacosTextField>
     return Color.lerp(base, accent.withValues(alpha: 1), 0.3)!;
   }
 
-  Color? _resolveAccentColor(BuildContext context, AccentColor? accentColor) {
-    if (accentColor == null) {
-      return null;
-    }
-
-    final isDarkModeActive = MacosTheme.of(context).brightness.isDark;
-
-    if (isDarkModeActive) {
-      switch (accentColor) {
-        case AccentColor.blue:
-          return const Color.fromRGBO(0, 122, 255, 1.0);
-        case AccentColor.purple:
-          return const Color.fromRGBO(165, 80, 167, 1.0);
-        case AccentColor.pink:
-          return const Color.fromRGBO(247, 79, 158, 1.0);
-        case AccentColor.red:
-          return const Color.fromRGBO(255, 82, 87, 1.0);
-        case AccentColor.orange:
-          return const Color.fromRGBO(247, 130, 27, 1.0);
-        case AccentColor.yellow:
-          return const Color.fromRGBO(255, 198, 0, 1.0);
-        case AccentColor.green:
-          return const Color.fromRGBO(98, 186, 70, 1.0);
-        case AccentColor.graphite:
-          return const Color.fromRGBO(137, 137, 137, 1.0);
-      }
-    }
-
-    switch (accentColor) {
-      case AccentColor.blue:
-        return const Color.fromRGBO(0, 122, 255, 1.0);
-      case AccentColor.purple:
-        return const Color.fromRGBO(150, 51, 150, 1.0);
-      case AccentColor.pink:
-        return const Color.fromRGBO(247, 79, 158, 1.0);
-      case AccentColor.red:
-        return const Color.fromRGBO(224, 56, 62, 1.0);
-      case AccentColor.orange:
-        return const Color.fromRGBO(247, 130, 27, 1.0);
-      case AccentColor.yellow:
-        return const Color.fromRGBO(255, 199, 38, 1.0);
-      case AccentColor.green:
-        return const Color.fromRGBO(98, 186, 70, 1.0);
-      case AccentColor.graphite:
-        return const Color.fromRGBO(152, 152, 152, 1.0);
-    }
-  }
-
   @override
   void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
     if (_controller != null) {
@@ -1394,15 +1346,10 @@ class _MacosTextFieldState extends State<MacosTextField>
           widget.cursorColor,
           context,
         );
-        cursorColor ??= _resolveAccentColor(
-          context,
-          AccentColorListener.instance.currentAccentColor,
-        );
-        cursorColor ??= textStyle.color; // next best is "match text"
-        cursorColor ??= // last resort - fall back to theme forground color
-        themeData.brightness.isDark
-            ? MacosColors.white
-            : MacosColors.black;
+        // The theme's primary color, as documented on [cursorColor]: an app
+        // that gives its theme a color of its own keeps it, whatever accent
+        // the system has.
+        cursorColor ??= themeData.primaryColor;
         final Color disabledColor = MacosDynamicColor.resolve(
           _kDisabledBackground,
           context,
@@ -1484,11 +1431,7 @@ class _MacosTextFieldState extends State<MacosTextField>
         final Color selectionColor =
             MacosDynamicColor.maybeResolve(widget.selectionColor, context) ??
             _defaultSelectionColor(
-              _resolveAccentColor(
-                    context,
-                    AccentColorListener.instance.currentAccentColor,
-                  ) ??
-                  themeData.primaryColor,
+              themeData.primaryColor,
               themeData.brightness,
             );
 

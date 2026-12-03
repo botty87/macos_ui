@@ -133,4 +133,31 @@ void main() {
     final editable = tester.widget<EditableText>(find.byType(EditableText));
     expect(editable.selectionColor, const Color(0xFF123456));
   });
+
+  testWidgets('cursor and selection follow the theme\'s primary color', (
+    tester,
+  ) async {
+    const primary = Color(0xFF1F63E8);
+    await tester.pumpWidget(
+      MacosApp(
+        theme: MacosThemeData(primaryColor: primary),
+        home: MacosWindow(
+          child: MacosScaffold(
+            children: [
+              ContentArea(
+                builder: (context, _) => const Center(child: MacosTextField()),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 1));
+    final editable = tester.widget<EditableText>(find.byType(EditableText));
+    expect(editable.cursorColor, primary);
+    expect(
+      editable.selectionColor,
+      Color.lerp(const Color(0xFFFFFFFF), primary, 0.3),
+    );
+  });
 }
